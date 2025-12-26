@@ -1,0 +1,26 @@
+# 2.1
+
+# 1 запрос в 5 сек
+curl -i http://127.0.0.1:5001/limited/once-5s
+curl -i http://127.0.0.1:5001/limited/once-5s
+
+# 2 запроса в 15 сек
+curl -i http://127.0.0.1:5001/limited/twice-15s
+curl -i http://127.0.0.1:5001/limited/twice-15s
+curl -i http://127.0.0.1:5001/limited/twice-15s
+
+# Stacked (несколько декораторов на одном endpoint):
+curl -i http://127.0.0.1:5001/limited/combo
+curl -i http://127.0.0.1:5001/limited/combo
+# упираемся в 1/5s очень быстро - демонстрация multiple decorators
+
+# 2.2 Cache + TTL 30s
+
+# Первый вызов примерно 6 секунд, второй почти мгновенно:
+time curl -s "http://127.0.0.1:5001/slow-add?x=10&y=5" | python -m json.tool
+time curl -s "http://127.0.0.1:5001/slow-add?x=10&y=5" | python -m json.tool
+
+В JSON:
+cache.hit: false на первом
+cache.hit: true на втором
+и ttl_seconds будет уменьшаться
